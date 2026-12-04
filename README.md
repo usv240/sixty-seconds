@@ -1,129 +1,138 @@
 # Sixty Seconds
 
-**Bots find a leaked AWS key in about a minute. AWS steps in within seconds. The off switch is yours. Practise it in sixty.**
+Bots find a leaked AWS key in about a minute. AWS steps in within seconds. The off switch is yours. Practise it in sixty.
 
-Play it: https://preview-q5qb--sixty-seconds.amplify.app (preview: https://preview-q5qb--sixty-seconds.amplify.app)
+**Live:** https://preview-q5qb--sixty-seconds.amplify.app
 
-- Bots tried a leaked AWS key in about 1 minute ([Comparitech honeypot](https://www.comparitech.com/blog/information-security/github-honeypot/)).
-- In one Unit 42 run, AWS applied its quarantine policy within about 10 seconds ([Unit 42](https://unit42.paloaltonetworks.com/detecting-exposed-aws-iam-credentials/)).
-- 28.65 million new secrets were pushed to public GitHub in 2025 ([GitGuardian](https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/)).
+![Home](docs/1-hero.png)
+![The drill](docs/2-drill.png)
+![Your result](docs/3-result.png)
+![Ask IAM](docs/5-ask-iam.png)
 
-![Sixty Seconds hero](docs/1-hero.png)
-![The drill: clock, timeline and lockdown cards](docs/2-drill.png)
-![Result and the Bedrock Correction of Error](docs/3-result.png)
+## Why
 
-## What it is
+- **About 1 minute** from a key landing on public GitHub to the first attacker use, in a Comparitech honeypot test. ([Comparitech](https://www.comparitech.com/blog/information-security/github-honeypot/))
+- **About 10 seconds** for AWS to apply its quarantine policy to an exposed key, in one Unit 42 test. ([Unit 42](https://unit42.paloaltonetworks.com/detecting-exposed-aws-iam-credentials/))
+- **28.65 million** secrets pushed to public GitHub in 2025. ([GitGuardian](https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/))
 
-A sixty-second fire drill for a leaked AWS access key. You push a fake key to a pretend public repo, the Polly pager goes off, and a replay of what attackers do (pieced together from public research) races the clock while you tap lockdown cards in the order AWS recommends.
+AWS protects you fast. The rest of the cleanup is yours, and it goes best when you have practised it. The attacker timeline in the drill is pieced together from public research; every source is listed in `data/timeline.json`.
 
-IAM is the referee. Every Allowed or Denied on screen comes from AWS's real quarantine policy, AWSCompromisedKeyQuarantineV3 (v4), evaluated with the IAM policy simulator. One card is a trap, "use the leaked key to switch itself off": the quarantine policy denies `iam:UpdateAccessKey` and `iam:DeleteAccessKey` for that user, so cleanup must come from a different, trusted identity.
+## What makes it different
 
-When the clock stops, Amazon Bedrock writes a blameless Amazon-style Correction of Error from your own run, and you leave with an "If my key leaks" checklist of exact AWS CLI commands.
+- **AWS decides every answer.** Whether an action is blocked comes from the real AWS managed policy `AWSCompromisedKeyQuarantineV3`, checked with the AWS IAM policy simulator. No hand-written answer key.
+- **The trap is real.** A quarantined key is denied `iam:UpdateAccessKey` and `iam:DeleteAccessKey`, so the leaked key cannot switch itself off. You have to use a different identity, just like in a real incident.
+- **You leave with something useful.** Every run ends with a short Correction of Error written by Amazon Bedrock and a checklist you can keep.
 
 ## How to play
 
-1. Enter your name (and a team code, if your team is playing together) and tap **Push**.
-2. The pager sounds and the clock starts. Watch the attacker lane: each move shows the IAM simulator verdict and its source.
-3. Tap the lockdown cards in the right order. Watch out for the trap card.
-4. Read your Correction of Error, copy your checklist, and find yourself on the room board.
+1. Open the live link and press **Push the key**. The pager goes off: your key is on GitHub.
+2. Tap the response cards in the order you would do them. Watch the attacker clock.
+3. Avoid the trap cards. If you pick one, AWS shows you why it is denied.
+4. Read your Correction of Error and checklist, then try **Ask IAM** with any action.
 
-## How it works
+## Architecture
 
 ```mermaid
 flowchart LR
-  P[Player] --> H["AWS Amplify Hosting (Next.js)"]
-  H --> R[Route handlers]
-  R -->|"record_run, room_board"| D[Amplify data API]
-  D --> PG[(Managed Postgres)]
-  R -->|"/api/coe"| B["Amazon Bedrock, Claude Haiku 4.5"]
-  B -->|Correction of Error| R
-  subgraph build["Build time"]
-    S["IAM policy simulator with AWSCompromisedKeyQuarantineV3 v4"] --> V[data/verdicts.json]
-    PO[Amazon Polly generative voice] --> A[pager audio]
+  U[Browser] --> H[Amplify Hosting<br/>Next.js]
+  H --> R1["/api/run and /api/board"]
+  H --> R2["/api/coe"]
+  H --> R3["/api/ask-iam"]
+  R1 -->|"rpc record_run / room_board"| D[Amplify Data API]
+  D --> P[(Amplify managed Postgres<br/>row-level security,<br/>security definer functions)]
+  R2 -->|Converse| B[Amazon Bedrock<br/>Claude Haiku 4.5]
+  R3 -->|SimulateCustomPolicy| I[AWS IAM policy simulator]
+  R3 -.->|backup check| Q[data/quarantine-policy.json]
+  subgraph Build time
+    S[scripts/simulate.sh] --> I2[IAM policy simulator<br/>AWSCompromisedKeyQuarantineV3] --> V[data/verdicts.json]
+    PO[Amazon Polly] --> A[public/audio<br/>pager.mp3, done.mp3]
   end
-  V --> H
-  A --> H
 ```
 
-| AWS service | What it does | Why |
-|---|---|---|
-| AWS Amplify (Gen 3) | Hosts the Next.js app; managed Postgres stores runs and the room board; the guest role has row-level security and writes only through security definer functions (`record_run`, `room_board`); preview and production environments | Hosting, data and deploys in one place |
-| AWS IAM policy simulator | Decides every Allowed or Denied with the real AWSCompromisedKeyQuarantineV3 (v4); results saved to `data/verdicts.json` | The rules engine is AWS's own, not the game's |
-| Amazon Bedrock (Claude Haiku 4.5, via the Amplify Bedrock integration) | Writes a blameless Correction of Error from the player's run (`POST /api/coe`); a written fallback appears if it is slow | Fast, no keys in code, paste-ready for a real review |
-| Amazon Polly (generative voice) | The pager clip | A human voice makes the minute feel real |
+- `/api/run` saves a finished run and `/api/board` reads the room scoreboard. Both call Postgres functions through the Amplify Data API (`lib/backend.ts`).
+- `/api/coe` sends your timeline to Amazon Bedrock (Converse API) and returns the Correction of Error. If Bedrock is unavailable it returns a plain written version so the page always finishes.
+- `/api/ask-iam` asks the IAM policy simulator about any action with the quarantine policy layered on top. If the simulator call is unavailable, it checks the same policy document in `data/quarantine-policy.json`, so the answer stays the same.
+- `scripts/simulate.sh` fetches the live `AWSCompromisedKeyQuarantineV3` policy and runs the simulator to produce the verdicts used by the drill.
 
-## How the facts stay correct
+## AWS services
 
-- Every number on screen links to its source. Research notes, checked Dec 3, 2026, cover the timeline, the policy and the lockdown steps.
-- The attacker timeline is a composite of several public studies (Unit 42, Comparitech, Orca, Datadog Security Labs, Sysdig), labelled "pieced together from public research". It is not one single attack.
-- The verdicts come from the simulator, not from hand-written rules. To recompute them, pass an allow-all baseline plus the quarantine policy (a deny-only policy alone reads "not allowed" for everything):
-
-```bash
-aws iam get-policy-version \
-  --policy-arn arn:aws:iam::aws:policy/AWSCompromisedKeyQuarantineV3 \
-  --version-id v4 --query PolicyVersion.Document --output json > quarantine.json
-# policy-list.json is a JSON array of two policy strings: allow-all, then quarantine.json
-aws iam simulate-custom-policy --policy-input-list file://policy-list.json \
-  --action-names ec2:RunInstances sts:GetCallerIdentity bedrock:InvokeModel iam:UpdateAccessKey
-```
-
-- The checklist commands are fixed text in AWS Knowledge Center order, not generated by a model.
+| Service | What it does | How |
+| --- | --- | --- |
+| AWS Amplify Hosting | Serves the Next.js app and its API routes | Gen 3 app deployed to `us-west-2` |
+| Amplify Data API + managed Postgres | Stores runs and the room scoreboard | `record_run` and `room_board` security definer functions, row-level security on tables |
+| Amazon Bedrock | Writes the Correction of Error | Converse API with Claude Haiku 4.5 |
+| AWS IAM policy simulator | Decides allowed or denied | `SimulateCustomPolicy` with `AWSCompromisedKeyQuarantineV3`, live in Ask IAM and at build time in `scripts/simulate.sh` |
+| Amazon Polly | Pager and finish sounds | Generated once into `public/audio` |
 
 ## Test it
 
-On the live app (https://preview-q5qb--sixty-seconds.amplify.app):
+On the live app:
 
-1. Enter a name and tap **Push**. Expect the pager voice and the clock starting at 0:60.
-2. In the attacker lane, find "Start servers" (`ec2:RunInstances`): **Denied** by the quarantine policy. Find "Who am I?" (`sts:GetCallerIdentity`): **Allowed**.
-3. Tap the trap card "use the leaked key to switch itself off": IAM says **Denied**, and the game explains why a trusted identity must finish.
-4. Finish the cards. Expect a Correction of Error with your own timestamps, the checklist with **Copy**, and your row on the room board.
+1. Press **Push the key**.
+2. Tap a trap card, such as "Delete the key using the leaked key itself" or "Done: AWS quarantined the key". You see **Not quite** with the AWS reason.
+3. Tap the cards in the correct order to finish.
+4. See your Correction of Error and checklist.
+5. In **Ask IAM**, type `s3:DeleteBucket`: **Denied**. Type `sts:GetCallerIdentity`: **Allowed**.
 
-From a terminal:
+With curl:
 
 ```bash
-curl "https://preview-q5qb--sixty-seconds.amplify.app/api/board"
-curl "https://preview-q5qb--sixty-seconds.amplify.app/api/board?team=loft"
-# {"runs_today":...,"ready_today":...,"trap_rate":...,"top":[{"player":...,"team":...,"score":...,...}]}
+B=https://preview-q5qb--sixty-seconds.amplify.app
+
+# Room scoreboard
+curl -s $B/api/board
+# {"runs_today":7,"ready_today":2,"trap_rate":71,"top":[{"player":"Builder","team":null,"score":980,"seconds_used":4,"correct_steps":7,"total_steps":7}, ...]}
+
+# Ask IAM
+curl -s -X POST $B/api/ask-iam -H 'content-type: application/json' -d '{"action":"s3:DeleteBucket"}'
+# {"action":"s3:DeleteBucket","decision":"explicitDeny","denied":true,"explanation":"Denied by AWSCompromisedKeyQuarantineV3. ...","policy":"AWSCompromisedKeyQuarantineV3 (v4)","engine":"...","ms":220}
+
+curl -s -X POST $B/api/ask-iam -H 'content-type: application/json' -d '{"action":"sts:GetCallerIdentity"}'
+# {"action":"sts:GetCallerIdentity","decision":"allowed","denied":false, ...}
+
+# Correction of Error from Amazon Bedrock
+curl -s -X POST $B/api/coe -H 'content-type: application/json' \
+  -d '{"player":"Judge","seconds":9.2,"trap":false,"timeline":[{"t":2.1,"step":"Deactivate the leaked key","ok":true},{"t":5.0,"step":"Check CloudTrail for what the key did","ok":true}]}'
+# {"source":"bedrock","model":"us.anthropic.claude-haiku-4-5-20251001-v1:0","text":"Summary\n\nJudge completed a practice drill ..."}
 ```
 
-## Deploy it yourself
+The `engine` field in Ask IAM tells you whether the answer came from the live simulator call or the backup check against the same policy document.
 
-You need the AWS CLI with Amplify Gen 3 and Node.js. Pass `--region` on every command.
+## Run or deploy it yourself
+
+Run locally:
 
 ```bash
-# 1. Create the Amplify app (detects Next.js)
-aws amplifygen3 create --name sixty-seconds --region us-west-2 --yes
+npm install
+# .env.local
+# AMPLIFY_BACKEND_URL=...
+# AMPLIFY_BACKEND_PUBLISHABLE_KEY=...
+# BEDROCK_REGION=us-west-2
+# BEDROCK_MODEL_ID=us.anthropic.claude-haiku-4-5-20251001-v1:0
+npm run dev
+```
 
-# 2. Add the backend (managed Postgres, guest role, data API); migrations/ holds the schema
+Deploy to AWS Amplify (Gen 3):
+
+```bash
+aws amplifygen3 create --region us-west-2
 aws amplifygen3 local backend add --region us-west-2
-
-# 3. Connect Amazon Bedrock (injects BEDROCK_REGION and BEDROCK_MODEL_ID, no keys in code)
 aws amplifygen3 integration connect bedrock --region us-west-2
-
-# 4. Deploy to preview, then production
-aws amplifygen3 deploy --yes --region us-west-2
-aws amplifygen3 deploy -e production --yes --region us-west-2
+aws amplifygen3 deploy --region us-west-2
 ```
 
-At runtime Amplify injects `AMPLIFY_BACKEND_URL` and `AMPLIFY_BACKEND_PUBLISHABLE_KEY`. Route handlers call `POST {AMPLIFY_BACKEND_URL}/rest/rpc/record_run` and `/rest/rpc/room_board` with the `apikey` header.
+The database schema and functions are in `migrations/`. To refresh the drill verdicts from the live AWS policy, run `bash scripts/simulate.sh`.
 
-## References
+## Sources
 
+- Comparitech, GitHub honeypot: https://www.comparitech.com/blog/information-security/github-honeypot/
+- Unit 42, Detecting exposed AWS IAM credentials: https://unit42.paloaltonetworks.com/detecting-exposed-aws-iam-credentials/
+- GitGuardian, The State of Secrets Sprawl 2026: https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/
 - AWS managed policy AWSCompromisedKeyQuarantineV3: https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCompromisedKeyQuarantineV3.html
-- How AWS responds to exposed credentials (AWS re:Post): https://repost.aws/articles/ARoBXj63rWSt2Ww7XKlVV72g/how-aws-responds-to-exposed-credentials-and-how-you-can-protect-your-account
-- What to do if you notice unauthorized activity (AWS Knowledge Center): https://repost.aws/knowledge-center/potential-account-compromise
-- Update access keys (IAM User Guide): https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html
-- Revoke IAM role temporary credentials: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html
-- Disable permissions for temporary credentials: https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html
-- IAM security best practices: https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
-- simulate-custom-policy (AWS CLI): https://docs.aws.amazon.com/cli/latest/reference/iam/simulate-custom-policy.html
-- Unit 42, detecting exposed AWS IAM credentials: https://unit42.paloaltonetworks.com/detecting-exposed-aws-iam-credentials/
-- Unit 42, malicious operations of exposed IAM keys: https://unit42.paloaltonetworks.com/malicious-operations-of-exposed-iam-keys-cryptojacking/
-- Comparitech GitHub honeypot: https://www.comparitech.com/blog/information-security/github-honeypot/
-- Orca 2023 Honeypotting in the Cloud report: https://orca.security/wp-content/uploads/2023/06/Orca-Security-2023-Honeypotting-in-the-Cloud-Report-Attacker-Tactics-and-Techniques-Revealed.pdf
-- Datadog Security Labs, ECS crypto mining: https://securitylabs.datadoghq.com/articles/tales-from-the-cloud-trenches-ecs-crypto-mining/
-- Sysdig, LLMjacking: https://www.sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack
-- GitGuardian State of Secrets Sprawl 2026: https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/
-- git-secrets (AWS Labs): https://github.com/awslabs/git-secrets
+- Full attacker timeline sources: `data/timeline.json`
 
-Built during the session (4:00 to 4:55 PM, Dec 3, 2026) at the AWS re:Invent Builder Loft with parallel Claude Code agents.
+## What is next
+
+- More drills: an exposed S3 bucket and a runaway bill.
+- Team mode, so a whole room can run the drill together.
+- A read-only "check my account" mode that looks for old access keys.
