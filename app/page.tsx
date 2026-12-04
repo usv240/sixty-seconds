@@ -1,3 +1,4 @@
+import AskIam from "@/components/AskIam";
 import Game, { type Card, type TimelineEvent, type VerdictFile } from "@/components/Game";
 import verdictsData from "@/data/verdicts.json";
 import timelineData from "@/data/timeline.json";
@@ -34,6 +35,7 @@ const different = [
     title: "AWS's own policy is the referee.",
     body: "Every Allowed or Denied is computed by the IAM policy simulator against the real AWS managed policy AWSCompromisedKeyQuarantineV3 (v4). Not a quiz with made-up answers.",
     service: "AWS IAM",
+    tryIt: true,
   },
   {
     title: "The trap is real.",
@@ -114,13 +116,23 @@ export default function Home() {
                 <li key={d.title}>
                   <span className="different-service">{d.service}</span>
                   <strong>{d.title}</strong>
-                  <span>{d.body}</span>
+                  <span>
+                    {d.body}
+                    {"tryIt" in d && d.tryIt && (
+                      <>
+                        {" "}
+                        <a href="#ask-iam">Try it: Ask IAM live.</a>
+                      </>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>
           </section>
           <Game verdicts={verdicts} timeline={timeline} cards={cards} />
         </section>
+
+        <AskIam />
 
         <section className="built" id="built" aria-labelledby="built-title">
           <h2 id="built-title">Built on AWS</h2>

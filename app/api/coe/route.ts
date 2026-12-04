@@ -8,6 +8,7 @@ Use these sections, each with a simple plain-text heading on its own line: Summa
 Impact: say clearly this was a practice drill and there was no real impact.
 Timeline: list the player's steps in order with the seconds elapsed, based only on the steps given.
 Action items must include: use short-lived credentials via IAM Identity Center or IAM roles; keep GitHub push protection on; practise this drill once a quarter.
+Steps with ok false were mistakes (for example a trap card); describe them kindly as something to improve, never as a good step. Address the player by the name given. Use the seconds field as the total time.
 Rules: plain text only, no markdown symbols, no emojis, no em dashes, under 220 words, blameless and encouraging toward the player, and never blame AWS (AWS steps in within seconds to help).`;
 
 function clean(s: string, max: number) {
