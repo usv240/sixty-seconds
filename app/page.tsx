@@ -29,6 +29,24 @@ const stats = [
   },
 ];
 
+const different = [
+  {
+    title: "AWS's own policy is the referee.",
+    body: "Every Allowed or Denied is computed by the IAM policy simulator against the real AWS managed policy AWSCompromisedKeyQuarantineV3 (v4). Not a quiz with made-up answers.",
+    service: "AWS IAM",
+  },
+  {
+    title: "The trap is real.",
+    body: "The simulator shows a quarantined key cannot switch itself off: iam:UpdateAccessKey and iam:DeleteAccessKey are denied, so you finish from a trusted identity. Most people guess wrong.",
+    service: "AWS IAM",
+  },
+  {
+    title: "You leave with your own incident report and checklist.",
+    body: "Amazon Bedrock (Claude Haiku 4.5) writes an Amazon-style Correction of Error from your run. Amazon Polly is the pager. AWS Amplify hosts it and keeps the room board.",
+    service: "Amazon Bedrock, Amazon Polly, AWS Amplify",
+  },
+];
+
 const built = [
   {
     name: "AWS Amplify",
@@ -89,6 +107,18 @@ export default function Home() {
               </li>
             ))}
           </ul>
+          <section className="different" aria-labelledby="different-title">
+            <h2 id="different-title">What makes this different</h2>
+            <ul>
+              {different.map((d) => (
+                <li key={d.title}>
+                  <span className="different-service">{d.service}</span>
+                  <strong>{d.title}</strong>
+                  <span>{d.body}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
           <Game verdicts={verdicts} timeline={timeline} cards={cards} />
         </section>
 

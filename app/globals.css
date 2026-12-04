@@ -1074,3 +1074,427 @@ h3 {
     padding: 4px 0;
   }
 }
+
+/* ==========================================================
+   Art direction: incident pager on warm paper.
+   Ink on paper, one signal red for the alarm, amber for traps,
+   deep blue for what AWS quarantine denies. Monospace only for
+   the clock, timestamps and real CLI.
+   ========================================================== */
+:root {
+  --ground: #f3ede1;
+  --surface: #fbf8f2;
+  --surface-2: #e8e0cf;
+  --ink: #1b1713;
+  --ink-2: #5b5248;
+  --signal: #d7261e;
+  --signal-deep: #b01d16;
+  --signal-ink: #ffffff;
+  --ok: #1d6236;
+  --ok-bg: #dcecd6;
+  --warn: #7d4a00;
+  --warn-bg: #f8e2b4;
+  --shield: #183f73;
+  --shield-bg: #dde5f0;
+  --code-bg: #1b1713;
+  --code-ink: #efe8db;
+  --on-ink-2: #cbc1b1;
+  --dur: 180ms;
+}
+
+::selection {
+  background: var(--signal);
+  color: #fff;
+}
+
+/* Grid children never force the page wider than the screen */
+.drill-grid > *,
+.feed,
+.lockdown,
+.cards li,
+.events li,
+.referee,
+.verdicts li,
+.end > *,
+.start,
+.start-form > *,
+.stats li,
+.built-item {
+  min-width: 0;
+}
+
+.event-meta code,
+.v-action,
+.checklist code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Tap targets */
+.stats a,
+.event-meta a {
+  min-height: 44px;
+}
+
+/* Hero numbers: tabular, sourced line reads as a citation */
+.stats li {
+  background: var(--surface);
+}
+.stats strong {
+  color: var(--ink);
+}
+.stats li:first-child strong {
+  color: var(--signal);
+}
+.stats a {
+  text-decoration: underline;
+  text-decoration-color: var(--surface-2);
+}
+
+/* Pager panel */
+.start {
+  background: var(--ink);
+  color: var(--ground);
+}
+.field {
+  color: var(--on-ink-2);
+}
+.push {
+  background: var(--signal);
+  transition: transform 140ms var(--ease-out), background-color 160ms ease;
+}
+.push:disabled {
+  background: #7d746a;
+}
+@media (hover: hover) and (pointer: fine) {
+  .push:hover:not(:disabled) {
+    background: var(--signal-deep);
+  }
+}
+.terminal {
+  background: #110e0b;
+  animation-duration: var(--dur);
+}
+.terminal .dim {
+  color: #a59a8b;
+}
+
+/* The clock is the hero during the drill */
+.clockbar {
+  background: var(--ground);
+  padding-bottom: 8px;
+}
+.clock-num strong,
+.meter strong {
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.clock-num {
+  background: var(--ink);
+  color: var(--ground);
+}
+.clock-num .clock-label {
+  color: var(--on-ink-2);
+}
+.drill.running .clock-num {
+  background: var(--signal);
+}
+.drill.running .clock-num strong,
+.drill.running .clock-num .clock-label {
+  color: #fff;
+}
+.meter-sub {
+  color: var(--shield);
+  font-weight: 550;
+}
+.progress {
+  background: var(--surface-2);
+}
+.progress i {
+  background: var(--ink);
+}
+.drill.running .progress i {
+  background: var(--signal);
+}
+
+/* Timeline */
+.event {
+  animation-duration: var(--dur);
+  border-left: 4px solid var(--signal);
+}
+.event-t {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 14px;
+}
+.event-meta code {
+  font-size: 13px;
+  background: var(--surface-2);
+  padding: 1px 6px;
+}
+
+/* Cards: idle, live, correct, trap */
+.drill.idle .card {
+  opacity: 1;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.drill.idle .card .card-detail {
+  color: var(--ink-2);
+}
+.card {
+  border-left: 4px solid transparent;
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease,
+    border-color 160ms ease;
+}
+.card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  .drill.running .card:hover:not(:disabled) {
+    background: #fff;
+    box-shadow: none;
+    border-left-color: var(--ink);
+  }
+}
+.card.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-left-color: var(--ok);
+}
+.card.trap,
+.card.early {
+  background: var(--warn-bg);
+  color: var(--ink);
+  border-left-color: var(--warn);
+}
+.card-pos {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--ok);
+  color: #fff;
+  padding: 2px 8px;
+}
+.card-feedback {
+  animation-duration: 160ms;
+}
+.keydeny {
+  animation-duration: var(--dur);
+  border-left: 4px solid var(--shield);
+}
+
+/* Referee: Allowed vs Denied at a glance */
+.referee {
+  background: var(--surface);
+}
+.verdict {
+  background: var(--ground);
+  border-left: 4px solid var(--warn);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.verdict.denied {
+  background: var(--shield-bg);
+  border-left-color: var(--shield);
+}
+.verdict.active {
+  background: var(--ink);
+  color: var(--ground);
+}
+.verdict.active .v-match,
+.verdict.active .v-who {
+  color: var(--on-ink-2);
+}
+.v-decision {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.3;
+  max-width: 100%;
+}
+.verdict.denied .v-decision,
+.verdict.denied.active .v-decision {
+  background: var(--shield);
+  color: #fff;
+}
+.verdict.allowed .v-decision,
+.verdict.allowed.active .v-decision {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.v-action {
+  font-family: var(--mono);
+}
+
+/* Result */
+.score {
+  animation-duration: var(--dur);
+}
+.score dt {
+  color: var(--on-ink-2);
+}
+.score dd {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+/* Correction of Error: a readable document */
+.coe {
+  border-top: 6px solid var(--ink);
+}
+.coe-text {
+  font-size: 18px;
+  line-height: 1.65;
+  max-width: 66ch;
+  color: var(--ink);
+  animation-duration: var(--dur);
+}
+.skeleton i {
+  background: var(--surface-2);
+}
+
+/* Checklist CLI rows */
+.cli pre {
+  background: var(--code-bg);
+  color: var(--code-ink);
+}
+@media (max-width: 520px) {
+  .cli {
+    flex-direction: column;
+  }
+  .cli .ghost.small {
+    align-self: flex-start;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ghost:hover {
+    background: #dcd2bf;
+  }
+}
+
+/* Empty and quiet states */
+.empty {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  padding: 22px 20px;
+}
+
+/* Board */
+.board-stats strong,
+.top-score {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+/* Built and footer */
+.built-item dt {
+  color: var(--signal);
+}
+.foot-small {
+  color: var(--on-ink-2);
+}
+
+/* Phone composition */
+@media (max-width: 560px) {
+  .push {
+    width: 100%;
+  }
+  .clockbar {
+    gap: 6px;
+  }
+  .clock-num,
+  .meter {
+    padding: 10px 12px;
+  }
+  .clock-num strong,
+  .meter strong {
+    font-size: 44px;
+  }
+  .meter-sub {
+    font-size: 13px;
+  }
+  .board-stats {
+    gap: 6px;
+  }
+  .board-stats div {
+    padding: 12px;
+  }
+  .built-item dl div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .verdict,
+  .push,
+  .ghost {
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  }
+  .event,
+  .terminal,
+  .keydeny,
+  .score,
+  .coe-text,
+  .card-feedback {
+    animation: fadein 160ms ease both;
+  }
+}
+
+/* What makes this different */
+.different {
+  margin-top: 8px;
+  background: var(--ink);
+  color: var(--ground);
+  padding: clamp(20px, 3vw, 36px);
+}
+.different h2 {
+  font-size: clamp(26px, 3.4vw, 40px);
+  margin-bottom: 20px;
+}
+.different ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+@media (min-width: 860px) {
+  .different ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+.different li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  border-left: 4px solid var(--signal);
+  padding-left: 14px;
+}
+.different strong {
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.different li > span:last-child {
+  font-size: 15px;
+  color: var(--on-ink-2);
+  overflow-wrap: anywhere;
+}
+.different-service {
+  font-size: 13px;
+  font-weight: 650;
+  color: #ff8a80;
+}

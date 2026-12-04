@@ -103,7 +103,7 @@ export default function Game({
   const [phase, setPhase] = useState<Phase>("idle");
   const [pushed, setPushed] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [deck, setDeck] = useState<Card[]>(cards);
+  const [deck, setDeck] = useState<Card[]>(() => [...cards].sort((a, b) => a.title.localeCompare(b.title)));
   const [done, setDone] = useState<string[]>([]);
   const [missed, setMissed] = useState<string[]>([]);
   const [trapHit, setTrapHit] = useState(false);
@@ -261,6 +261,7 @@ export default function Game({
     }
   }
 
+  const trapCount = cards.filter((c) => c.trap).length;
   const correct = done.length;
   const ready = correct === steps.length && !trapHit;
   const mm = Math.floor(remaining / 60);
@@ -368,7 +369,7 @@ export default function Game({
 
           <div className="lockdown">
             <h3>Your lockdown, in order</h3>
-            <p className="note">Tap the steps in the order you would take them. One of these is a trap.</p>
+            <p className="note">Tap the steps in the order you would take them. {trapCount === 1 ? "One of these is a trap." : trapCount > 1 ? `${trapCount === 2 ? "Two" : trapCount} of these are traps.` : ""}</p>
             <ul className="cards">
               {deck.map((c) => {
                 const ok = done.includes(c.id);
@@ -401,7 +402,7 @@ export default function Game({
                       <div className="keydeny" role="note">
                         <strong>Why a trusted identity does this.</strong> The simulator shows the leaked key itself is{" "}
                         <b>denied iam:UpdateAccessKey</b>
-                        {updateKeyVerdict ? " in the simulator" : ""}, by{" "}
+                        {updateKeyVerdict && isDenied(updateKeyVerdict.decision) ? " (an explicit deny)" : ""} by{" "}
                         {verdicts.policy.name} ({verdicts.policy.version}). So the off switch is flipped from your own admin
                         role or console session, never from the leaked key.
                       </div>
@@ -417,7 +418,7 @@ export default function Game({
           <div className="referee-head">
             <h3>Referee: AWS IAM policy simulator</h3>
             <p>
-              Computed with the real AWS managed policy and the IAM policy simulator.{" "}
+              Computed with the IAM policy simulator from the real AWSCompromisedKeyQuarantineV3 policy.{" "}
               <a href={verdicts.policy.url} target="_blank" rel="noreferrer">
                 {verdicts.policy.name} ({verdicts.policy.version}, updated {verdicts.policy.updated})
               </a>
