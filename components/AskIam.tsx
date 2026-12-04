@@ -39,10 +39,9 @@ export default function AskIam() {
 
   return (
     <section className="ask-iam" id="ask-iam" aria-labelledby="ask-iam-title" data-testid="ask-iam">
-      <h2 id="ask-iam-title">Ask IAM live</h2>
+      <h2 id="ask-iam-title">Ask IAM</h2>
       <p className="ask-iam-lede">
-        Type any AWS action. This page calls the AWS IAM policy simulator right now with AWS&apos;s real
-        AWSCompromisedKeyQuarantineV3 policy and shows its answer: could a leaked key do this?
+        Type any AWS action and see whether a leaked key could do it, judged by AWS&apos;s real AWSCompromisedKeyQuarantineV3 policy, the same policy the IAM policy simulator referees above.
       </p>
       <form
         className="ask-iam-form"

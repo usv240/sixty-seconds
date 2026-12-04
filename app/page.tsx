@@ -121,7 +121,7 @@ export default function Home() {
                     {"tryIt" in d && d.tryIt && (
                       <>
                         {" "}
-                        <a href="#ask-iam">Try it: Ask IAM live.</a>
+                        <a href="#ask-iam">Try it: Ask IAM.</a>
                       </>
                     )}
                   </span>
