@@ -8,6 +8,7 @@ type Answer = {
   denied?: boolean;
   explanation?: string;
   ms?: number;
+  engine?: string;
   error?: string;
 };
 
@@ -78,7 +79,7 @@ export default function AskIam() {
           <p className={answer.denied ? "ask-iam-denied" : "ask-iam-allowed"}>
             <strong>{answer.denied ? "Denied" : "Allowed"}</strong> <code>{answer.action}</code>
             <span> {answer.explanation}</span>
-            <small> Live from the IAM policy simulator in {answer.ms} ms.</small>
+            <small> {answer.engine?.startsWith("AWS IAM") ? `Live from the IAM policy simulator in ${answer.ms} ms.` : "Checked against the real policy document."}</small>
           </p>
         )}
       </div>

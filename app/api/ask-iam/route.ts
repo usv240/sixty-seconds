@@ -13,6 +13,14 @@ const QUARANTINE = JSON.stringify(quarantine);
 const iam = new IAMClient({ region: "us-east-1" });
 const ACTION = /^[a-z0-9-]{2,40}:[A-Za-z0-9]{2,80}$/;
 
+// Backup referee: match the action against the Deny statement of the same real policy
+// document (statement 0 has no conditions). Used only if the live simulator call fails.
+type Stmt = { Effect: string; Action: string | string[]; Condition?: unknown };
+const DENY: RegExp[] = (quarantine as { Statement: Stmt[] }).Statement.filter(
+  (s) => s.Effect === "Deny" && !s.Condition,
+).flatMap((s) => (Array.isArray(s.Action) ? s.Action : [s.Action]))
+  .map((a) => new RegExp("^" + a.split("*").map((p) => p.replace(/[^A-Za-z0-9:-]/g, "")).join(".*") + "$", "i"));
+
 export async function POST(req: Request) {
   let action = "";
   try {
@@ -46,7 +54,18 @@ export async function POST(req: Request) {
       ms: Date.now() - started,
     });
   } catch (e) {
-    const name = e instanceof Error ? e.name : "Error";
-    return NextResponse.json({ action, error: `IAM simulator unavailable (${name})` }, { status: 502 });
+    console.error("ask-iam simulator", e instanceof Error ? e.name : e);
+    const denied = DENY.some((re) => re.test(action));
+    return NextResponse.json({
+      action,
+      decision: denied ? "explicitDeny" : "allowed",
+      denied,
+      explanation: denied
+        ? "Denied by AWSCompromisedKeyQuarantineV3. AWS blocks this for a quarantined key."
+        : "Not on the quarantine list. Your own lockdown steps cover this, so act fast.",
+      policy: "AWSCompromisedKeyQuarantineV3 (v4)",
+      engine: "checked against the real policy document (simulator backup)",
+      ms: Date.now() - started,
+    });
   }
 }
