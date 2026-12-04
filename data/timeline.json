@@ -1,0 +1,89 @@
+{
+  "note": "Pieced together from public research; times compressed into one minute for the drill.",
+  "events": [
+    {
+      "t": 0,
+      "event": "Your access key is pushed to a public GitHub repository",
+      "api": "git push",
+      "source": "Unit 42 (2026)",
+      "url": "https://unit42.paloaltonetworks.com/detecting-exposed-aws-iam-credentials/"
+    },
+    {
+      "t": 10,
+      "event": "AWS attaches the AWSCompromisedKeyQuarantineV3 policy to your IAM user",
+      "api": "iam:AttachUserPolicy",
+      "source": "Unit 42 (2026)",
+      "url": "https://unit42.paloaltonetworks.com/detecting-exposed-aws-iam-credentials/"
+    },
+    {
+      "t": 12,
+      "event": "AWS Health raises a risk alert, then AWS emails you and opens a Support case",
+      "api": "AWS Health event",
+      "source": "Unit 42 (2026)",
+      "url": "https://unit42.paloaltonetworks.com/detecting-exposed-aws-iam-credentials/"
+    },
+    {
+      "t": 18,
+      "event": "A scanner tests the key: whose account is this?",
+      "api": "sts:GetCallerIdentity",
+      "source": "Orca Security (2023)",
+      "url": "https://orca.security/wp-content/uploads/2023/06/Orca-Security-2023-Honeypotting-in-the-Cloud-Report-Attacker-Tactics-and-Techniques-Revealed.pdf"
+    },
+    {
+      "t": 22,
+      "event": "It maps your servers and every user, group, role and policy",
+      "api": "iam:GetAccountAuthorizationDetails",
+      "source": "Comparitech honeypot",
+      "url": "https://www.comparitech.com/blog/information-security/github-honeypot/"
+    },
+    {
+      "t": 27,
+      "event": "It lists every AWS Region to hunt in",
+      "api": "ec2:DescribeRegions",
+      "source": "Unit 42 (2023)",
+      "url": "https://unit42.paloaltonetworks.com/malicious-operations-of-exposed-iam-keys-cryptojacking/"
+    },
+    {
+      "t": 32,
+      "event": "It looks for your storage buckets",
+      "api": "s3:ListAllMyBuckets",
+      "source": "Orca Security (2023)",
+      "url": "https://orca.security/wp-content/uploads/2023/06/Orca-Security-2023-Honeypotting-in-the-Cloud-Report-Attacker-Tactics-and-Techniques-Revealed.pdf"
+    },
+    {
+      "t": 37,
+      "event": "It tries to start large servers in every Region to mine crypto",
+      "api": "ec2:RunInstances",
+      "source": "Unit 42 (2023)",
+      "url": "https://unit42.paloaltonetworks.com/malicious-operations-of-exposed-iam-keys-cryptojacking/"
+    },
+    {
+      "t": 42,
+      "event": "It tries to plant a backdoor user with admin rights",
+      "api": "iam:CreateUser",
+      "source": "Datadog Security Labs (2024)",
+      "url": "https://securitylabs.datadoghq.com/articles/tales-from-the-cloud-trenches-ecs-crypto-mining/"
+    },
+    {
+      "t": 47,
+      "event": "It tries to mint a fresh access key for that user",
+      "api": "iam:CreateAccessKey",
+      "source": "Datadog Security Labs (2024)",
+      "url": "https://securitylabs.datadoghq.com/articles/tales-from-the-cloud-trenches-ecs-crypto-mining/"
+    },
+    {
+      "t": 52,
+      "event": "It reads your bill to see how much it can spend",
+      "api": "ce:GetCostAndUsage",
+      "source": "Entro Security (2025)",
+      "url": "https://entro.security/blog/llmjacking-in-the-wild-how-attackers-recon-and-abuse-genai-with-aws-nhis/"
+    },
+    {
+      "t": 57,
+      "event": "It probes AI models with a cheap test call to run them on your bill",
+      "api": "bedrock:InvokeModel",
+      "source": "Sysdig (2024)",
+      "url": "https://www.sysdig.com/blog/llmjacking-stolen-cloud-credentials-used-in-new-ai-attack"
+    }
+  ]
+}

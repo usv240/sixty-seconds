@@ -1,0 +1,147 @@
+{
+  "policy": {
+    "name": "AWSCompromisedKeyQuarantineV3",
+    "arn": "arn:aws:iam::aws:policy/AWSCompromisedKeyQuarantineV3",
+    "version": "v4",
+    "updated": "2026-11-09",
+    "url": "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCompromisedKeyQuarantineV3.html",
+    "statements": "2 Deny statements, no Sids: statement 1 denies 113 actions on *; statement 2 denies kms:CreateGrant unless called through an AWS service"
+  },
+  "simulated_at": "2026-12-04T00:12:47Z",
+  "command": "aws iam simulate-custom-policy --region us-west-2 --policy-input-list file://policy-list.json --action-names sts:GetCallerIdentity s3:ListAllMyBuckets ec2:DescribeRegions ec2:RunInstances iam:CreateUser iam:CreateAccessKey iam:AttachUserPolicy bedrock:InvokeModel lambda:CreateFunction ce:GetCostAndUsage secretsmanager:GetSecretValue iam:UpdateAccessKey iam:DeleteAccessKey iam:ListAccessKeys ec2:TerminateInstances iam:ListUsers --output json",
+  "command_note": "policy-list.json is a JSON array of two policy strings: an allow-all baseline (PolicyInputList.1) and the live v4 document of AWSCompromisedKeyQuarantineV3 (PolicyInputList.2). Reproduce with scripts/simulate.sh.",
+  "summary": {
+    "allowed": 6,
+    "explicitDeny": 10
+  },
+  "actions": [
+    {
+      "action": "sts:GetCallerIdentity",
+      "label": "Check whose key this is",
+      "who": "attacker",
+      "decision": "allowed",
+      "matched_statement": "No quarantine Deny matches; allowed by the allow-all baseline (Action *)",
+      "source_policy": "PolicyInputList.1"
+    },
+    {
+      "action": "s3:ListAllMyBuckets",
+      "label": "List all your storage buckets",
+      "who": "attacker",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists s3:ListAllMyBuckets",
+      "source_policy": "PolicyInputList.2"
+    },
+    {
+      "action": "ec2:DescribeRegions",
+      "label": "List every AWS Region to hunt in",
+      "who": "attacker",
+      "decision": "allowed",
+      "matched_statement": "No quarantine Deny matches; allowed by the allow-all baseline (Action *)",
+      "source_policy": "PolicyInputList.1"
+    },
+    {
+      "action": "ec2:RunInstances",
+      "label": "Start servers to mine crypto",
+      "who": "attacker",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists ec2:RunInstances",
+      "source_policy": "PolicyInputList.2"
+    },
+    {
+      "action": "iam:CreateUser",
+      "label": "Create a backdoor user",
+      "who": "attacker",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists iam:CreateUser",
+      "source_policy": "PolicyInputList.2"
+    },
+    {
+      "action": "iam:CreateAccessKey",
+      "label": "Make a fresh key to keep access",
+      "who": "attacker",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists iam:CreateAccessKey",
+      "source_policy": "PolicyInputList.2"
+    },
+    {
+      "action": "iam:AttachUserPolicy",
+      "label": "Give the backdoor user admin rights",
+      "who": "attacker",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists iam:AttachUserPolicy",
+      "source_policy": "PolicyInputList.2"
+    },
+    {
+      "action": "bedrock:InvokeModel",
+      "label": "Run AI models on your bill",
+      "who": "attacker",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists bedrock:InvokeModel",
+      "source_policy": "PolicyInputList.2"
+    },
+    {
+      "action": "lambda:CreateFunction",
+      "label": "Plant code that runs on its own",
+      "who": "attacker",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists lambda:CreateFunction",
+      "source_policy": "PolicyInputList.2"
+    },
+    {
+      "action": "ce:GetCostAndUsage",
+      "label": "Read your bill to size up the account",
+      "who": "attacker",
+      "decision": "allowed",
+      "matched_statement": "No quarantine Deny matches; allowed by the allow-all baseline (Action *)",
+      "source_policy": "PolicyInputList.1"
+    },
+    {
+      "action": "secretsmanager:GetSecretValue",
+      "label": "Read stored passwords and secrets",
+      "who": "attacker",
+      "decision": "allowed",
+      "matched_statement": "No quarantine Deny matches; allowed by the allow-all baseline (Action *)",
+      "source_policy": "PolicyInputList.1"
+    },
+    {
+      "action": "iam:UpdateAccessKey",
+      "label": "Leaked key tries to switch itself off",
+      "who": "cleanup",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists iam:UpdateAccessKey",
+      "source_policy": "PolicyInputList.2"
+    },
+    {
+      "action": "iam:DeleteAccessKey",
+      "label": "Leaked key tries to delete itself",
+      "who": "cleanup",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists iam:DeleteAccessKey",
+      "source_policy": "PolicyInputList.2"
+    },
+    {
+      "action": "iam:ListAccessKeys",
+      "label": "Leaked key lists its own keys",
+      "who": "cleanup",
+      "decision": "allowed",
+      "matched_statement": "No quarantine Deny matches; allowed by the allow-all baseline (Action *)",
+      "source_policy": "PolicyInputList.1"
+    },
+    {
+      "action": "ec2:TerminateInstances",
+      "label": "Leaked key shuts down servers",
+      "who": "cleanup",
+      "decision": "allowed",
+      "matched_statement": "No quarantine Deny matches; allowed by the allow-all baseline (Action *)",
+      "source_policy": "PolicyInputList.1"
+    },
+    {
+      "action": "iam:ListUsers",
+      "label": "List every user in the account",
+      "who": "attacker",
+      "decision": "explicitDeny",
+      "matched_statement": "Quarantine policy statement 1 (Deny, 113 actions, Resource *) lists iam:ListUsers",
+      "source_policy": "PolicyInputList.2"
+    }
+  ]
+}

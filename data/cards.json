@@ -1,0 +1,92 @@
+[
+  {
+    "id": "trusted-admin",
+    "title": "Switch to a different trusted admin identity",
+    "detail": "Stop using the leaked key. Sign in as a separate admin and confirm who you are.",
+    "order": 1,
+    "trap": false,
+    "why": "The quarantine policy denies cleanup calls for the leaked user, so every fix must come from another identity.",
+    "cli": "aws sts get-caller-identity",
+    "source_url": "https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html"
+  },
+  {
+    "id": "deactivate-key",
+    "title": "Deactivate the leaked key",
+    "detail": "Set the leaked key to Inactive. Do not delete it yet.",
+    "order": 2,
+    "trap": false,
+    "why": "Inactive stops the key at once, and AWS says to keep it until you confirm nothing breaks.",
+    "cli": "aws iam update-access-key --user-name USER --access-key-id AKIA_LEAKED --status Inactive",
+    "source_url": "https://repost.aws/knowledge-center/potential-account-compromise"
+  },
+  {
+    "id": "revoke-sessions",
+    "title": "Revoke sessions issued before now",
+    "detail": "Add an inline deny for any token issued before the current time.",
+    "order": 3,
+    "trap": false,
+    "why": "Session tokens minted from the key keep working after the key is off; this deny ends them.",
+    "cli": "aws iam put-user-policy --user-name USER --policy-name RevokeOlderSessions --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Action\":[\"*\"],\"Resource\":[\"*\"],\"Condition\":{\"DateLessThan\":{\"aws:TokenIssueTime\":\"2026-12-03T23:00:00Z\"}}}]}'",
+    "source_url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html"
+  },
+  {
+    "id": "check-iam",
+    "title": "Check for new IAM users and access keys",
+    "detail": "List users and their keys, and look for anything you did not create.",
+    "order": 4,
+    "trap": false,
+    "why": "Attackers plant backdoor users and keys so they survive the original key being switched off.",
+    "cli": "aws iam list-users ; aws iam list-access-keys --user-name USER",
+    "source_url": "https://repost.aws/knowledge-center/potential-account-compromise"
+  },
+  {
+    "id": "check-regions",
+    "title": "Check every Region for new instances",
+    "detail": "Look in all Regions, even ones you never use.",
+    "order": 5,
+    "trap": false,
+    "why": "Miners launch in any Region they can reach, often far from where you work.",
+    "cli": "for r in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do aws ec2 describe-instances --region $r --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name,LaunchTime]' --output text; done",
+    "source_url": "https://repost.aws/knowledge-center/potential-account-compromise"
+  },
+  {
+    "id": "check-billing",
+    "title": "Check billing and Cost Explorer",
+    "detail": "Group the last few days of spend by service and look for spikes.",
+    "order": 6,
+    "trap": false,
+    "why": "The bill shows activity you may have missed, like AI model use or servers in odd Regions.",
+    "cli": "aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-04 --granularity DAILY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE",
+    "source_url": "https://repost.aws/knowledge-center/potential-account-compromise"
+  },
+  {
+    "id": "support-case",
+    "title": "Follow the AWS Support case and keep the quarantine policy",
+    "detail": "Reply to the case AWS opened and leave the quarantine policy attached.",
+    "order": 7,
+    "trap": false,
+    "why": "AWS Support helps you finish recovery, and the quarantine policy keeps blocking risky calls meanwhile.",
+    "cli": "aws support describe-cases --include-resolved-cases false --language en --region us-east-1",
+    "source_url": "https://repost.aws/knowledge-center/potential-account-compromise"
+  },
+  {
+    "id": "trap-quarantine-done",
+    "title": "Done: AWS quarantined the key, so it is switched off",
+    "detail": "Mark the incident closed because AWS attached its quarantine policy.",
+    "order": null,
+    "trap": true,
+    "why": "Quarantine does not disable the key and even denies UpdateAccessKey and DeleteAccessKey for that user; finish from a trusted identity.",
+    "cli": "aws iam list-attached-user-policies --user-name USER",
+    "source_url": "https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AWSCompromisedKeyQuarantineV3.html"
+  },
+  {
+    "id": "trap-self-delete",
+    "title": "Delete the key using the leaked key itself",
+    "detail": "Run the delete command with the leaked credentials still configured.",
+    "order": null,
+    "trap": true,
+    "why": "The quarantine policy denies DeleteAccessKey for the leaked user, and AWS says deactivate first, delete later from a trusted identity.",
+    "cli": "AWS_ACCESS_KEY_ID=AKIA_LEAKED aws iam delete-access-key --user-name USER --access-key-id AKIA_LEAKED",
+    "source_url": "https://repost.aws/knowledge-center/potential-account-compromise"
+  }
+]
