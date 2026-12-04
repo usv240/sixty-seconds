@@ -2,11 +2,15 @@
 
 **Bots find a leaked AWS key in about a minute. AWS steps in within seconds. The off switch is yours. Practise it in sixty.**
 
-Play it: [PROD URL] (preview: https://preview-q5qb--sixty-seconds.amplify.app)
+Play it: https://preview-q5qb--sixty-seconds.amplify.app (preview: https://preview-q5qb--sixty-seconds.amplify.app)
 
 - Bots tried a leaked AWS key in about 1 minute ([Comparitech honeypot](https://www.comparitech.com/blog/information-security/github-honeypot/)).
 - In one Unit 42 run, AWS applied its quarantine policy within about 10 seconds ([Unit 42](https://unit42.paloaltonetworks.com/detecting-exposed-aws-iam-credentials/)).
 - 28.65 million new secrets were pushed to public GitHub in 2025 ([GitGuardian](https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/)).
+
+![Sixty Seconds hero](docs/1-hero.png)
+![The drill: clock, timeline and lockdown cards](docs/2-drill.png)
+![Result and the Bedrock Correction of Error](docs/3-result.png)
 
 ## What it is
 
@@ -67,7 +71,7 @@ aws iam simulate-custom-policy --policy-input-list file://policy-list.json \
 
 ## Test it
 
-On the live app ([PROD URL]):
+On the live app (https://preview-q5qb--sixty-seconds.amplify.app):
 
 1. Enter a name and tap **Push**. Expect the pager voice and the clock starting at 0:60.
 2. In the attacker lane, find "Start servers" (`ec2:RunInstances`): **Denied** by the quarantine policy. Find "Who am I?" (`sts:GetCallerIdentity`): **Allowed**.
@@ -77,8 +81,8 @@ On the live app ([PROD URL]):
 From a terminal:
 
 ```bash
-curl "[PROD URL]/api/board"
-curl "[PROD URL]/api/board?team=loft"
+curl "https://preview-q5qb--sixty-seconds.amplify.app/api/board"
+curl "https://preview-q5qb--sixty-seconds.amplify.app/api/board?team=loft"
 # {"runs_today":...,"ready_today":...,"trap_rate":...,"top":[{"player":...,"team":...,"score":...,...}]}
 ```
 
